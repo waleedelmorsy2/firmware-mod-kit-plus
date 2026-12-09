@@ -1,0 +1,56 @@
+#!/bin/bash
+# Simple front-end for Firmware Mod Kit
+set -e
+BINDIR="$(cd "$(dirname "$0")" && pwd)"
+CMD="$1"
+shift || true
+
+usage() {
+	cat <<EOF
+Firmware Mod Kit - helper CLI
+
+Usage:
+  $0 info <firmware.bin>
+  $0 scan <firmware.bin> [binwalk args...]
+  $0 extract <firmware.bin> [output_dir]
+  $0 build [fmk_dir] [-nopad|-min]
+  $0 extract-multi <firmware.bin> [output_dir] [--AppendSize=NN]
+  $0 build-multi [fmk_dir]
+  $0 ddwrt-extract [www_out_dir] [rootfs_dir]
+  $0 ddwrt-rebuild [www_dir] [rootfs_dir]
+  $0 ddwrt-logo list [www_dir]
+  $0 ddwrt-logo replace <new_logo> [www_dir] [match_glob]
+  $0 unsquash <image.squashfs> [out_dir]
+  $0 uncramfs <image.cramfs> [out_dir]
+  $0 uncpio <archive.cpio> [out_dir]
+  $0 raw-extract <image> <offset> <size> <out_file>
+  $0 strings <firmware.bin> [pattern]
+  $0 list <fmk_dir>
+  $0 cleanup [fmk_dir]
+
+Notes:
+  - extract/build are the main workflow.
+  - For best results install: binwalk, sasquatch, jefferson, ubi_reader, erofs-utils, p7zip, mtd-utils.
+EOF
+}
+
+case "$CMD" in
+	info) exec "$BINDIR/firmware-info.sh" "$@" ;;
+	scan) exec "$BINDIR/binwalk-scan.sh" "$@" ;;
+	extract) exec "$BINDIR/extract-firmware.sh" "$@" ;;
+	build) exec "$BINDIR/build-firmware.sh" "$@" ;;
+	extract-multi) exec "$BINDIR/extract-multisquashfs-firmware.sh" "$@" ;;
+	build-multi) exec "$BINDIR/build-multisquashfs-firmware.sh" "$@" ;;
+	ddwrt-extract) exec "$BINDIR/ddwrt-gui-extract.sh" "$@" ;;
+	ddwrt-rebuild) exec "$BINDIR/ddwrt-gui-rebuild.sh" "$@" ;;
+	ddwrt-logo) exec "$BINDIR/ddwrt-logo.sh" "$@" ;;
+	unsquash) exec "$BINDIR/unsquashfs_all.sh" "$@" ;;
+	uncramfs) exec "$BINDIR/uncramfs_all.sh" "$@" ;;
+	uncpio) exec "$BINDIR/uncpio.sh" "$@" ;;
+	raw-extract) exec "$BINDIR/raw-extract.sh" "$@" ;;
+	strings) exec "$BINDIR/find-strings.sh" "$@" ;;
+	list) exec "$BINDIR/list-contents.sh" "$@" ;;
+	cleanup) exec "$BINDIR/cleanup.sh" "$@" ;;
+	""|-h|--help|help) usage ;;
+	*) echo "Unknown command: $CMD"; echo; usage; exit 1 ;;
+esac
