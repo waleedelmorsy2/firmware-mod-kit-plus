@@ -69,3 +69,108 @@ Install as needed for better format coverage:
 
 Firmware Mod Kit was originally created by Craig Heffner and Jeremy Collake (and contributors).  
 This repository contains local modifications and helper scripts.
+
+## الإضافات في هذه النسخة (وصف مختصر)
+
+- إصلاح سكربتات FMK الأساسية عبر إضافة ملفات الإعداد المفقودة: `shared-ng.inc` وملفات التوافق `common.inc` و`shared.inc`.
+- دعم **binwalk v2 و v3** تلقائيًا (اختيار النسخة المتاحة + تطبيع المخرجات لتعمل سكربتات الاستخراج).
+- تحسين استخراج الفيرموير (`extract-firmware.sh`):
+  - كشف أكثر أمانًا للهيدر/الفوتر.
+  - دعم صور يبدأ فيها نظام الملفات من الإزاحة `0` (مثل صور OpenWrt sysupgrade بصيغة TAR).
+  - دعم/كشف أوسع لصيغ: SquashFS, CramFS, JFFS2, YAFFS/YAFFS2, ROMFS, EXT2/3/4, UBI/UBIFS, CPIO, EROFS, TAR.
+  - محاولات استخراج بديلة تلقائية عند توفر أدوات النظام (مثل `unsquatch`/`sasquatch`/`jefferson`/`7z`/`debugfs`/`ubireader_extract_files`).
+- تحسين بناء الفيرموير (`build-firmware.sh`) مع دعم أوسع لبعض الأنظمة ومسارات fallback عند غياب أدوات معينة.
+- تحسين سكربتات DD-WRT GUI:
+  - كشف تلقائي لمسارات `httpd` و`www` الشائعة.
+  - إصلاح متغير خاطئ في إعادة البناء.
+- إضافة أداة تعديل لوجو DD-WRT (`ddwrt-logo.sh`) لعرض ملفات اللوجو واستبدالها مع نسخ احتياطي `.bak`.
+- إضافة واجهة أوامر موحدة `./fmk` لتسهيل الاستخدام.
+- إضافة سكربتات مساعدة: معلومات الفيرموير، فحص binwalk، استخراج بايتات خام، البحث عن نصوص، عرض محتوى rootfs، ومحاولة تحميل `cvimg.c`.
+
+## كل الأوامر المتاحة
+
+### الأوامر الأساسية (FMK)
+
+```bash
+./fmk help
+./fmk info <firmware.bin>
+./fmk scan <firmware.bin> [binwalk args...]
+./fmk extract <firmware.bin> [output_dir]
+./fmk build [fmk_dir] [-nopad|-min]
+./fmk extract-multi <firmware.bin> [output_dir] [--AppendSize=NN]
+./fmk build-multi [fmk_dir]
+./fmk list [fmk_dir]
+./fmk cleanup [fmk_dir]
+```
+
+### أوامر DD-WRT (واجهة الويب/اللوجو)
+
+```bash
+./fmk ddwrt-extract [www_out_dir] [rootfs_dir]
+./fmk ddwrt-rebuild [www_dir] [rootfs_dir]
+./fmk ddwrt-logo list [www_dir]
+./fmk ddwrt-logo replace <new_logo> [www_dir] [match_glob]
+```
+
+أمثلة:
+
+```bash
+./fmk ddwrt-extract www fmk/rootfs
+./fmk ddwrt-logo list www
+./fmk ddwrt-logo replace ./mylogo.png www
+./fmk ddwrt-logo replace ./mylogo.gif www '*logo*.gif'
+./fmk ddwrt-rebuild www fmk/rootfs
+```
+
+### أوامر أدوات مساعدة
+
+```bash
+./fmk unsquash <image.squashfs> [out_dir]
+./fmk uncramfs <image.cramfs> [out_dir]
+./fmk uncpio <archive.cpio> [out_dir]
+./fmk raw-extract <image> <offset> <size> <out_file>
+./fmk strings <firmware.bin> [pattern]
+```
+
+### السكربتات المباشرة (بدون `fmk`)
+
+```bash
+./extract-firmware.sh <firmware.bin> [output_dir]
+./build-firmware.sh [fmk_dir] [-nopad|-min]
+./extract-multisquashfs-firmware.sh <firmware.bin> [output_dir] [--AppendSize=NN]
+./build-multisquashfs-firmware.sh [fmk_dir]
+
+./ddwrt-gui-extract.sh [www_out_dir] [rootfs_dir]
+./ddwrt-gui-rebuild.sh [www_dir] [rootfs_dir]
+./ddwrt-logo.sh list [www_dir]
+./ddwrt-logo.sh replace <new_logo_file> [www_dir] [match_glob]
+
+./firmware-info.sh <firmware.bin>
+./binwalk-scan.sh <firmware.bin> [binwalk args...]
+./raw-extract.sh <image> <offset_bytes> <size_bytes> <out_file>
+./find-strings.sh <firmware.bin> [egrep-pattern]
+./list-contents.sh [fmk_dir]
+
+./unsquashfs_all.sh <squashfs_image> [output_dir]
+./uncramfs_all.sh <cramfs_image> [output_dir] [-be|-le]
+./uncpio.sh <cpio_archive> [output_dir]
+
+./get-cvimg.sh [output_dir]
+./cleanup.sh
+```
+
+## أوامر مفيدة أثناء التطوير/الاختبار
+
+```bash
+# فحص سريع لصياغة السكربتات
+bash -n shared-ng.inc common.inc extract-firmware.sh build-firmware.sh fmk
+
+# تخطي بناء أدوات src أثناء الاختبار السريع للاستخراج
+FMK_SKIP_BUILD=1 ./fmk extract <firmware.bin> /tmp/fmk-test
+```
+
+## ملاحظات سريعة
+
+- أمر `./fmk ddwrt-*` مخصص لصور DD-WRT التي تحتوي Web UI مضغوط داخل `httpd/www`.
+- بعض الصيغ (خصوصًا UBI/UBIFS) قد تحتاج أدوات/بارامترات خاصة بالجهاز.
+- السكربت `get-cvimg.sh` يحاول تنزيل `cvimg.c` من مصادر عامة؛ إذا فشل ضع الملف يدويًا في `src/cvimg/cvimg.c`.
