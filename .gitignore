@@ -126,3 +126,6 @@ hexdump.txt
 # FMK runtime outputs
 fmk-*/
 *.binwalk.log
+
+# Local built helper binaries
+src/bin/

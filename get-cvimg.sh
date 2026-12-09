@@ -1,31 +1,27 @@
 #!/bin/bash
-# Try to fetch Realtek cvimg.c from known public repositories.
+# Fetch Realtek cvimg sources (cvimg.c + apmib.h) from known public repositories.
 # Usage: ./get-cvimg.sh [output_dir]
 set -e
 OUTDIR="${1:-$PWD/src/cvimg}"
 mkdir -p "$OUTDIR"
-OUT="$OUTDIR/cvimg.c"
 
-URLS=(
-  "https://git.archive.openwrt.org/openwrt/18.06.git/plain/tools/firmware-utils/src/cvimg.c"
-  "https://raw.githubusercontent.com/jameshilliard/openwrt-rtk/master/tools/firmware-utils/src/cvimg.c"
-  "https://raw.githubusercontent.com/krystianli/rtl819x-sdk/master/tools/firmware-utils/src/cvimg.c"
-)
-
-for url in "${URLS[@]}"; do
+download() {
+  local url="$1" out="$2"
   echo "Trying: $url"
-  if curl -fsSL "$url" -o "$OUT.tmp"; then
-    if grep -q "#include" "$OUT.tmp" && grep -qi "cvimg" "$OUT.tmp"; then
-      mv "$OUT.tmp" "$OUT"
-      echo "Downloaded cvimg.c to: $OUT"
-      echo "Source: $url"
-      exit 0
-    fi
-  fi
-  rm -f "$OUT.tmp"
-done
+  curl -fsSL "$url" -o "$out.tmp"
+  mv "$out.tmp" "$out"
+}
 
-echo "Could not auto-download cvimg.c from known URLs."
-echo "Place cvimg.c manually in: $OUT"
-echo "Or run: curl -fsSL <RAW_URL> -o $OUT"
+# Primary source (includes matching apmib.h)
+BASE="https://raw.githubusercontent.com/cgoder/openwrt_rtk/master/rtk_openwrt_sdk/tools/rtk-tools/src"
+if download "$BASE/cvimg.c" "$OUTDIR/cvimg.c" && download "$BASE/apmib.h" "$OUTDIR/apmib.h"; then
+  if grep -q "#include" "$OUTDIR/cvimg.c" && grep -q "IMG_HEADER_T" "$OUTDIR/apmib.h"; then
+    echo "Downloaded cvimg sources to: $OUTDIR"
+    echo "Source: $BASE"
+    exit 0
+  fi
+fi
+
+echo "Could not auto-download cvimg sources."
+echo "Place cvimg.c and apmib.h manually in: $OUTDIR"
 exit 1

@@ -125,6 +125,8 @@ This repository contains local modifications and helper scripts.
 ### أوامر أدوات مساعدة
 
 ```bash
+./fmk cvimg-get [output_dir]
+./fmk cvimg-build
 ./fmk unsquash <image.squashfs> [out_dir]
 ./fmk uncramfs <image.cramfs> [out_dir]
 ./fmk uncpio <archive.cpio> [out_dir]
@@ -156,6 +158,7 @@ This repository contains local modifications and helper scripts.
 ./uncpio.sh <cpio_archive> [output_dir]
 
 ./get-cvimg.sh [output_dir]
+./build-cvimg.sh
 ./cleanup.sh
 ```
 
@@ -173,4 +176,4 @@ FMK_SKIP_BUILD=1 ./fmk extract <firmware.bin> /tmp/fmk-test
 
 - أمر `./fmk ddwrt-*` مخصص لصور DD-WRT التي تحتوي Web UI مضغوط داخل `httpd/www`.
 - بعض الصيغ (خصوصًا UBI/UBIFS) قد تحتاج أدوات/بارامترات خاصة بالجهاز.
-- السكربت `get-cvimg.sh` يحاول تنزيل `cvimg.c` من مصادر عامة؛ إذا فشل ضع الملف يدويًا في `src/cvimg/cvimg.c`.
+- تمت إضافة `cvimg.c` + `apmib.h` (Realtek) تحت `src/cvimg/` مع أوامر `cvimg-get` / `cvimg-build` لبناء الأداة (`src/bin/cvimg`).

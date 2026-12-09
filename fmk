@@ -20,6 +20,8 @@ Usage:
   $0 ddwrt-rebuild [www_dir] [rootfs_dir]
   $0 ddwrt-logo list [www_dir]
   $0 ddwrt-logo replace <new_logo> [www_dir] [match_glob]
+  $0 cvimg-get [output_dir]
+  $0 cvimg-build
   $0 unsquash <image.squashfs> [out_dir]
   $0 uncramfs <image.cramfs> [out_dir]
   $0 uncpio <archive.cpio> [out_dir]
@@ -44,6 +46,8 @@ case "$CMD" in
 	ddwrt-extract) exec "$BINDIR/ddwrt-gui-extract.sh" "$@" ;;
 	ddwrt-rebuild) exec "$BINDIR/ddwrt-gui-rebuild.sh" "$@" ;;
 	ddwrt-logo) exec "$BINDIR/ddwrt-logo.sh" "$@" ;;
+	cvimg-get) exec "$BINDIR/get-cvimg.sh" "$@" ;;
+	cvimg-build) exec "$BINDIR/build-cvimg.sh" "$@" ;;
 	unsquash) exec "$BINDIR/unsquashfs_all.sh" "$@" ;;
 	uncramfs) exec "$BINDIR/uncramfs_all.sh" "$@" ;;
 	uncpio) exec "$BINDIR/uncpio.sh" "$@" ;;
